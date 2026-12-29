@@ -1,0 +1,51 @@
+module
+
+public import N13.Base
+public import N13.ChecksV2
+public import N13.ChecksS
+
+/-!
+# The bound for the coefficients and the degree of the identity
+-/
+
+@[expose] public section
+
+namespace HE.FP.N13
+
+open CAP.Transport
+
+set_option maxRecDepth 100000
+set_option Elab.async false
+
+/-- The bounds of the parts give a bound for the identity. -/
+theorem totalT_le {Mx D a p l s u w : ℕ} {C : Cert} {t : Tb Bd} (h1 : Le (pev C.tgt (t 0 1) - (C.lam : Bd)) D a)
+    (h2 : Le (sumA (C.pair.map fun B => pairP C.N B t)) D p) (h3 : Le (sumA (C.lev.map fun B => levP C.N B t)) D l)
+    (h4 : Le (sumA (C.sq.map fun B => sqP B t)) D s) (h5 : Le (gd t * sumA (C.dsq.map fun B => sqP B t)) D u)
+    (h6 : Le ((((C.N - 3) * (C.N - 2) : Nat) : Int) * wAllT Mx C.wed t + ffT C.N Mx C.wed t) D w) :
+    Le (totalT Mx C t) D (a + p + l + s + u + w) :=
+  ((((h1.sub h2).sub h3).sub h4).sub h5).sub h6
+
+theorem tgt_b : Le (pev C.tgt (tbB 0 1) - (C.lam : Bd)) 18 2277023905048412042161279948164663497948399342964606772896759352877 := split_bb (by decide +kernel)
+
+theorem pairs_b : Le (sumA (C.pair.map fun B => pairP C.N B tbB)) 18 6482102321354574935939130852945437447208007507454311824892236248101390824 := split_bb (by decide +kernel)
+
+theorem dsqs_b : Le (gd tbB * sumA (C.dsq.map fun B => sqP B tbB)) 18 7351381570902430737925515136499450713731387621298847433761497888657675776 := split_bb (by decide +kernel)
+
+theorem weds_of {C : Cert} {Mx D a : ℕ} {t : Tb Bd} {x y : Bd} (h : wAllT Mx C.wed t = x) (k : ffT C.N Mx C.wed t = y)
+    (m : Le ((((C.N - 3) * (C.N - 2) : Nat) : Int) * x + y) D a) : Le ((((C.N - 3) * (C.N - 2) : Nat) : Int) * wAllT Mx C.wed t + ffT C.N Mx C.wed t) D a := by
+  rw [h, k]
+  exact m
+
+theorem weds_b : Le ((((C.N - 3) * (C.N - 2) : Nat) : Int) * wAllT 13 C.wed tbB + ffT C.N 13 C.wed tbB) 18 (156 * 17248639586339176440663505838183914974166612416123797746227702792775656) :=
+  weds_of (C := C) wv0 ffT_val (split_bb (by decide +kernel))
+
+theorem all_b : Le (totalT 13 C tbB) 18 (2277023905048412042161279948164663497948399342964606772896759352877 + 6482102321354574935939130852945437447208007507454311824892236248101390824 + 0 + (6629010124264426815053438940539501589937839953551733411577866667525501696 + (1443590838891983387056614621491435869637426937377386186570692505070653248 + (4758220647763398242204961973883304153089441524297284687547188725882945024 + (11592845518688641871154303530801787121787563427792889136437938617457941968 + (13223655505120873848964333312853127181569223342005205513775825204036953440 + 0))))) + 7351381570902430737925515136499450713731387621298847433761497888657675776 + 156 * 17248639586339176440663505838183914974166612416123797746227702792775656) :=
+  totalT_le (C := C) (t := tbB) tgt_b pairs_b Le.nil sqs_b dsqs_b weds_b
+
+theorem num_b : 24 * (2277023905048412042161279948164663497948399342964606772896759352877 + 6482102321354574935939130852945437447208007507454311824892236248101390824 + 0 + (6629010124264426815053438940539501589937839953551733411577866667525501696 + (1443590838891983387056614621491435869637426937377386186570692505070653248 + (4758220647763398242204961973883304153089441524297284687547188725882945024 + (11592845518688641871154303530801787121787563427792889136437938617457941968 + (13223655505120873848964333312853127181569223342005205513775825204036953440 + 0))))) + 7351381570902430737925515136499450713731387621298847433761497888657675776 + 156 * 17248639586339176440663505838183914974166612416123797746227702792775656) ≤ 2 ^ 250 - 625097922287148380313681093755840388629028 - 1 := by norm_num
+
+/-- The degree of the identity, and the bound for its coefficients. -/
+theorem bound_ok : (Nat.ble (totalT 13 C tbB).d 18 && Nat.ble (24 * (totalT 13 C tbB).n) (2 ^ 250 - 625097922287148380313681093755840388629028 - 1)) = true :=
+  and_bb ⟨all_b.1, (Nat.mul_le_mul_left 24 all_b.2).trans num_b⟩
+
+end HE.FP.N13

@@ -1,0 +1,21 @@
+{
+  "challenge_module": "Showcase",
+  "solution_module": "Showcase_WithProofs",
+  "theorem_names": [
+    "HarmonicEnergy13.minimal_energy_13_points"
+  ],
+  "definition_names": [
+    "HarmonicEnergy13.Point",
+    "HarmonicEnergy13.IsConfiguration",
+    "HarmonicEnergy13.energy",
+    "HarmonicEnergy13.Congruent",
+    "HarmonicEnergy13.IsUniqueMinimizer",
+    "HarmonicEnergy13.X"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
